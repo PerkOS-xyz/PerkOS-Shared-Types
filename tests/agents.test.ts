@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   AgentGatewayRecordSchema,
+  AgentGatewaysSchema,
   AgentProfileUpdateSchema,
   RuntimeChannelCapabilitySchema,
   AgentRuntimeSchema,
@@ -151,6 +152,9 @@ describe("GatewayTypeSchema + AgentGatewayRecordSchema", () => {
       updatedAt: new Date().toISOString(),
     });
     expect(rec.secretsProvided).toContain("botToken");
+    expect(AgentGatewaysSchema.parse({ telegram: rec })).toEqual({ telegram: rec });
+    expect(AgentGatewaysSchema.parse({})).toEqual({});
+    expect(AgentGatewaysSchema.safeParse({ unknown: rec }).success).toBe(false);
   });
 
   it("rejects unknown gateway status", () => {

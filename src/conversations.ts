@@ -97,7 +97,7 @@ export const MessageSchema = z.object({
   timestamp: z.string(),
   replyTo: z.string().nullable().optional(),
   /** Optional workflow/domain event rendered as a rich chat card. */
-  event: z.record(z.unknown()).optional(),
+  event: z.record(z.string(), z.unknown()).optional(),
 });
 export type Message = z.infer<typeof MessageSchema>;
 

@@ -41,3 +41,4 @@ export * from "./execution-events.js";
 
 // Cross-cutting API envelopes.
 export * from "./api.js";
+export { wireDateTime } from "./wireDateTime.js";

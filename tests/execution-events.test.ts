@@ -32,6 +32,13 @@ describe("ExecutionEventV1Schema", () => {
     expect(ExecutionEventV1Schema.parse(base)).toEqual(base);
   });
 
+  it("preserves recorded minute precision and compact offsets", () => {
+    const existing = { ...base, occurredAt: "2026-10-07T01:00Z", recordedAt: "2026-10-07T06:30:00+0530" };
+    expect(ExecutionEventV1Schema.parse(existing)).toEqual(existing);
+    expect(ExecutionEventV1Schema.safeParse({ ...base, recordedAt: "2026-02-29T01:00Z" }).success).toBe(false);
+    expect(ExecutionEventV1Schema.safeParse({ ...base, recordedAt: "2026-10-07T01:00" }).success).toBe(false);
+  });
+
   it("rejects sensitive or uncontracted payload keys", () => {
     expect(() => ExecutionEventV1Schema.parse({
       ...base,

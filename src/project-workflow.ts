@@ -68,7 +68,7 @@ export const ProjectWorkflowEventSchema = z.object({
   taskId: z.string().optional(),
   taskIds: z.array(z.string()).optional(),
   actor: z.string().optional(),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
 });
 export type ProjectWorkflowEvent = z.infer<typeof ProjectWorkflowEventSchema>;
 
