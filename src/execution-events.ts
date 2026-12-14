@@ -1,10 +1,11 @@
 /** Durable, replayable execution events shared across PerkOS services. */
 import { z } from "zod";
+import { wireDateTime } from "./wireDateTime.js";
 
 const Id = z.string().trim().min(1).max(200);
 const Label = z.string().trim().min(1).max(160);
 const SafeDetail = z.string().trim().min(1).max(500);
-const IsoDate = z.string().datetime({ offset: true });
+const IsoDate = wireDateTime({ offset: true });
 
 export const ExecutionEventSourceSchema = z.enum([
   "workflow",
@@ -184,8 +185,9 @@ const RESULT_TYPES = [
   "judge.passed", "judge.failed", "knowledge.read", "knowledge.written",
 ] as const;
 
-function variants<const T extends readonly [string, ...string[]]>(types: T, payload: z.ZodTypeAny) {
-  return types.map((type) => Envelope.extend({ type: z.literal(type), payload: payload.optional() }).strict());
+function variants<Type extends string, Payload extends z.ZodType>([first, ...rest]: readonly [Type, ...Type[]], payload: Payload) {
+  const schema = (type: Type) => Envelope.extend({ type: z.literal(type), payload: payload.optional() }).strict();
+  return [schema(first), ...rest.map(schema)] as const;
 }
 
 const EventVariants = [
@@ -194,10 +196,7 @@ const EventVariants = [
   ...variants(AGENT_TYPES, AgentPayload),
   ...variants(RUNTIME_TYPES, RuntimePayload),
   ...variants(RESULT_TYPES, ResultPayload),
-] as unknown as [
-  z.ZodDiscriminatedUnionOption<"type">,
-  ...z.ZodDiscriminatedUnionOption<"type">[],
-];
+] as const;
 
 export const ExecutionEventV1Schema = z.discriminatedUnion("type", EventVariants);
 export type ExecutionEventV1 = z.infer<typeof ExecutionEventV1Schema>;

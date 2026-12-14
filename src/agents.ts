@@ -414,7 +414,7 @@ export const AgentGatewayRecordSchema = z.object({
 export type AgentGatewayRecord = z.infer<typeof AgentGatewayRecordSchema>;
 
 /** Map of gateways enabled on an agent. */
-export const AgentGatewaysSchema = z.record(
+export const AgentGatewaysSchema = z.partialRecord(
   GatewayTypeSchema,
   AgentGatewayRecordSchema,
 );
